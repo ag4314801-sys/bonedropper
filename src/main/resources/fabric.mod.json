@@ -3,7 +3,7 @@
   "id": "bonedropper",
   "version": "${version}",
   "name": "BoneDropper",
-  "description": "Client-side utility mod that safely drops all stacks of bones from your inventory and hotbar with Shift + Drop Key, both in-world and inside inventory/shop GUIs.",
+  "description": "Client-side utility mod that safely drops all stacks of bones from your inventory and hotbar in a single press of Shift + Drop Key, both in-world and inside inventory/shop GUIs.",
   "authors": [
     "Kanishk"
   ],
