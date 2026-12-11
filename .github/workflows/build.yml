@@ -1,0 +1,38 @@
+name: Build BoneDropper
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Temurin JDK 8
+        uses: actions/setup-java@v4
+        with:
+          java-version: '8'
+          distribution: 'temurin'
+
+      - name: Set up Gradle 6.8.3
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '6.8.3'
+
+      - name: Build mod
+        run: gradle build
+
+      - name: Upload mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: bonedropper-1.16.5-fabric
+          path: |
+            build/libs/*.jar
+            !build/libs/*-dev.jar
+            !build/libs/*-sources.jar
+            !build/libs/*-sources-dev.jar
