@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "bonedropper",
+  "version": "${version}",
+  "name": "BoneDropper",
+  "description": "Client-side utility mod that safely drops all stacks of bones from your inventory and hotbar with Shift + G.",
+  "authors": [
+    "Kanishk"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.kanishk.bonedropper.BoneDropperClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.11.3",
+    "fabric": "*",
+    "minecraft": "1.16.5",
+    "java": ">=8"
+  }
+}
