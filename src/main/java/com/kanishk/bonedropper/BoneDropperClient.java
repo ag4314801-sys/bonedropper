@@ -4,19 +4,15 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.options.KeyBinding;
+import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.screen.PlayerScreenHandler;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.text.LiteralText;
 import org.lwjgl.glfw.GLFW;
 
 public class BoneDropperClient implements ClientModInitializer {
-    private static final int INVENTORY_SLOT_START = 9;
-    private static final int INVENTORY_SLOT_END = 44;
-
     private static KeyBinding dropBonesKey;
 
     @Override
@@ -30,41 +26,36 @@ public class BoneDropperClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (dropBonesKey.wasPressed()) {
-                if (client.player == null || client.interactionManager == null) {
-                    continue;
-                }
-                if (client.currentScreen != null || !client.player.isSneaking()) {
-                    continue;
-                }
-                dropBones(client);
+                dropOnlyBones(client);
             }
         });
     }
 
-    private static void dropBones(MinecraftClient client) {
-        PlayerScreenHandler handler = client.player.playerScreenHandler;
-        int syncId = handler.syncId;
+    private void dropOnlyBones(MinecraftClient client) {
+        if (client.player == null || client.interactionManager == null) return;
+        if (client.currentScreen != null) return;
+
+        // Safety lock: must be sneaking (holding Shift) so accidental combat taps do nothing
+        if (!client.player.isSneaking()) {
+            return;
+        }
+
+        int syncId = client.player.playerScreenHandler.syncId;
         int droppedStacks = 0;
 
-        for (int slot = INVENTORY_SLOT_START; slot <= INVENTORY_SLOT_END; slot++) {
-            ItemStack stack = handler.getSlot(slot).getStack();
+        // Loops ONLY through main inventory (9-35) and hotbar (36-44), skipping armor/offhand
+        for (int slot = 9; slot <= 44; slot++) {
+            ItemStack stack = client.player.playerScreenHandler.getSlot(slot).getStack();
+
+            // Strictly checks for regular bones only — never drops any other item
             if (!stack.isEmpty() && stack.getItem() == Items.BONE) {
-                client.interactionManager.clickSlot(
-                        syncId,
-                        slot,
-                        1,
-                        SlotActionType.THROW,
-                        client.player
-                );
+                client.interactionManager.clickSlot(syncId, slot, 1, SlotActionType.THROW, client.player);
                 droppedStacks++;
             }
         }
 
         if (droppedStacks > 0) {
-            client.player.sendMessage(
-                    new LiteralText("Dropped " + droppedStacks + " stack(s) of bones."),
-                    true
-            );
+            client.player.sendMessage(new LiteralText("§aDropped " + droppedStacks + " stack(s) of bones."), true);
         }
     }
 }
